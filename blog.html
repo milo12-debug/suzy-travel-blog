@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog — Wander With Suzy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FFF8F0;
+      --coral: #FF6B6B;
+      --coral-dark: #e55555;
+      --forest: #2D6A4F;
+      --text-dark: #2a2a2a;
+      --text-mid: #555;
+      --text-light: #999;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      font-family: 'Nunito', sans-serif;
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV (identica a index.html) ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      height: 68px;
+      background: rgba(255,248,240,.93);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,107,107,.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+    }
+
+    .nav-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--forest);
+      text-decoration: none;
+      letter-spacing: .02em;
+    }
+    .nav-brand span { color: var(--coral); }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+    }
+    .nav-links a {
+      color: var(--text-mid);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: .8rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      transition: color .25s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: -4px;
+      width: 0; height: 2px;
+      background: var(--coral);
+      border-radius: 2px;
+      transition: width .25s;
+    }
+    .nav-links a:hover,
+    .nav-links a.active { color: var(--coral); }
+    .nav-links a:hover::after,
+    .nav-links a.active::after { width: 100%; }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--coral);
+      border-radius: 2px;
+      transition: transform .3s, opacity .3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      position: relative;
+      text-align: center;
+      padding: 5rem 2rem 4rem;
+      overflow: hidden;
+    }
+
+    .page-header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 55% 60% at 10% 50%, rgba(45,106,79,.06) 0%, transparent 65%),
+        radial-gradient(ellipse 45% 50% at 90% 20%, rgba(255,107,107,.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    /* decorative dashed rings */
+    .ph-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1.5px dashed;
+      pointer-events: none;
+    }
+    .ph-ring-1 {
+      width: 160px; height: 160px;
+      border-color: rgba(255,107,107,.14);
+      top: 8%; left: 4%;
+      animation: spin 40s linear infinite;
+    }
+    .ph-ring-2 {
+      width: 90px; height: 90px;
+      border-color: rgba(45,106,79,.12);
+      bottom: 12%; right: 6%;
+      animation: spin 25s linear infinite reverse;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .ph-content { position: relative; z-index: 1; }
+
+    .ph-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .38em;
+      text-transform: uppercase;
+      color: var(--coral);
+      margin-bottom: 1.1rem;
+    }
+    .ph-eyebrow::before, .ph-eyebrow::after {
+      content: '';
+      display: block;
+      width: 26px; height: 1px;
+      background: currentColor;
+      opacity: .5;
+    }
+
+    .ph-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.6rem, 6vw, 4.5rem);
+      font-weight: 700;
+      color: var(--forest);
+      line-height: 1.08;
+      margin-bottom: .9rem;
+    }
+    .ph-title em { font-style: italic; color: var(--coral); }
+
+    .ph-sub {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 2vw, 1.3rem);
+      color: var(--text-light);
+      margin-bottom: 2.2rem;
+    }
+
+    /* post count pill */
+    .ph-count {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: white;
+      border: 1px solid rgba(255,107,107,.2);
+      border-radius: 50px;
+      padding: .45rem 1.2rem;
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--text-mid);
+      box-shadow: 0 2px 10px rgba(0,0,0,.05);
+    }
+    .ph-count-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--coral);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); opacity: 1; }
+      50%      { transform: scale(1.4); opacity: .6; }
+    }
+
+    /* wave header → grid */
+    .wave-wrap { display: block; line-height: 0; font-size: 0; }
+    .wave-wrap svg { display: block; width: 100%; }
+
+    /* ── GRID SECTION ── */
+    .grid-section {
+      background: white;
+      padding: 4rem 2rem 5.5rem;
+    }
+
+    .container { max-width: 1020px; margin: 0 auto; }
+
+    .post-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2rem;
+    }
+
+    /* ── CARD ── */
+    .post-card {
+      background: var(--cream);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 18px rgba(0,0,0,.06);
+      display: flex;
+      flex-direction: column;
+      transition: transform .32s cubic-bezier(.25,.8,.25,1),
+                  box-shadow .32s cubic-bezier(.25,.8,.25,1);
+    }
+    .post-card:hover {
+      transform: translateY(-7px);
+      box-shadow: 0 22px 55px rgba(0,0,0,.13);
+    }
+
+    /* thumbnail */
+    .card-thumb {
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .card-thumb img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+      transition: transform .5s ease;
+    }
+    .post-card:hover .card-thumb img { transform: scale(1.06); }
+
+    /* category chip over image */
+    .card-chip {
+      position: absolute;
+      top: 1rem; left: 1rem;
+      background: var(--coral);
+      color: white;
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      padding: .28rem .8rem;
+      border-radius: 50px;
+      box-shadow: 0 2px 8px rgba(255,107,107,.35);
+    }
+
+    /* reading time badge */
+    .card-read {
+      position: absolute;
+      bottom: 1rem; right: 1rem;
+      background: rgba(0,0,0,.45);
+      color: rgba(255,255,255,.92);
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      padding: .25rem .7rem;
+      border-radius: 50px;
+      backdrop-filter: blur(6px);
+    }
+
+    /* body */
+    .card-body {
+      padding: 1.5rem 1.6rem 1.7rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-date {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .72rem;
+      color: var(--text-light);
+      margin-bottom: .65rem;
+    }
+    .card-date::before {
+      content: '';
+      display: block;
+      width: 18px; height: 1px;
+      background: var(--coral);
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.42rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.3;
+      margin-bottom: .7rem;
+      /* allow two title rows to grow naturally */
+    }
+
+    .card-excerpt {
+      font-size: .87rem;
+      color: var(--text-mid);
+      line-height: 1.72;
+      /* 2-row clamp */
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+      margin-bottom: 1.3rem;
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .38rem;
+      color: var(--coral);
+      font-weight: 700;
+      font-size: .8rem;
+      text-decoration: none;
+      letter-spacing: .04em;
+      transition: gap .22s;
+      align-self: flex-start;
+    }
+    .card-link .arrow {
+      display: inline-block;
+      transition: transform .22s;
+    }
+    .card-link:hover { gap: .62rem; }
+    .card-link:hover .arrow { transform: translateX(3px); }
+
+    /* ── FOOTER ── */
+    .wave-footer { background: white; }
+
+    footer {
+      background: var(--forest);
+      color: white;
+      padding: 3.5rem 2rem 2rem;
+      text-align: center;
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: .35rem;
+    }
+    .footer-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: rgba(255,255,255,.52);
+      margin-bottom: 1.8rem;
+    }
+    .footer-nav {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .footer-nav a {
+      color: rgba(255,255,255,.58);
+      text-decoration: none;
+      font-size: .76rem;
+      font-weight: 600;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    .footer-nav a:hover { color: var(--coral); }
+    .footer-hr {
+      width: 56px; height: 1px;
+      background: rgba(255,255,255,.16);
+      margin: 0 auto 1.4rem;
+    }
+    .footer-copy { font-size: .75rem; color: rgba(255,255,255,.3); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 720px) {
+      .post-grid { grid-template-columns: 1fr; }
+      .card-thumb img { height: 200px; }
+    }
+
+    @media (max-width: 580px) {
+      nav { padding: 0 1.5rem; }
+      .hamburger { display: flex; }
+
+      .nav-links {
+        position: fixed;
+        top: 68px; left: 0; right: 0;
+        background: rgba(255,248,240,.98);
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height .4s ease;
+        border-bottom: 1px solid rgba(255,107,107,.15);
+      }
+      .nav-links.open { max-height: 260px; }
+      .nav-links li { width: 100%; text-align: center; }
+      .nav-links a { display: block; padding: 1rem 2rem; font-size: .88rem; }
+      .nav-links a::after { display: none; }
+
+      .ph-ring-1, .ph-ring-2 { display: none; }
+      .card-title { font-size: 1.28rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ NAV ══════════ -->
+<nav>
+  <a href="index.html" class="nav-brand">Wander With <span>Suzy</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="blog.html" class="active">Blog</a></li>
+    <li><a href="index.html#chi-sono">Chi sono</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" aria-label="Apri menu">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══════════ PAGE HEADER ══════════ -->
+<header class="page-header">
+  <div class="ph-ring ph-ring-1"></div>
+  <div class="ph-ring ph-ring-2"></div>
+
+  <div class="ph-content">
+    <div class="ph-eyebrow">Diario di viaggio</div>
+    <h1 class="ph-title">Il <em>Blog</em></h1>
+    <p class="ph-sub">Racconti, consigli e ispirazioni da ogni angolo del mondo</p>
+    <div class="ph-count">
+      <span class="ph-count-dot"></span>
+      8 articoli pubblicati
+    </div>
+  </div>
+</header>
+
+<!-- wave cream → white -->
+<div class="wave-wrap" style="background:var(--cream)">
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" style="height:60px" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" fill="white"/>
+  </svg>
+</div>
+
+<!-- ══════════ GRID ══════════ -->
+<section class="grid-section">
+  <div class="container">
+    <div class="post-grid">
+
+      <!-- 1 -->
+      <article class="post-card">
+        <div class="card-thumb">
+          <img src="https://picsum.photos/seed/lisbonsunset42/800/440" alt="Lisbona al tramonto" loading="lazy">
+          <span class="card-chip">Portogallo</span>
+          <span class="card-read">5 min</span>
+        </div>
+        <div class="card-body">
+          <div class="card-date">15 Maggio 2026</div>
+          <h2 class="card-title">La magia di Lisbona al tramonto: la mia città del cuore</h2>
+          <p class="card-excerpt">Dai vicoli di Alfama alle terrazze dei miradouros con vista sul Tago, Lisbona mi ha rubato il cuore fin dal primo giorno. Ecco come viverla come una locale.</p>
+          <a href="#" class="card-link">Leggi di più <span class="arrow">→</span></a>
+        </div>
+      </article>
+
+      <!-- 2 -->
+      <article class="post-card">
+        <div class="card-thumb">
+          <img src="https://picsum.photos/seed/bangkoknight77/800/440" alt="Street food Bangkok" loading="lazy">
+          <span class="card-chip">Tailandia</span>
+          <span class="card-read">7 min</span>
+        </div>
+        <div class="card-body">
+          <div class="card-date">2 Aprile 2026</div>
+          <h2 class="card-title">Street food a Bangkok: guida definitiva per i veri golosi</h2>
+          <p class="card-excerpt">Pad Thai alle 2 di notte, mango sticky rice all'alba e zuppe fumanti ad ogni angolo. Bangkok è il paradiso assoluto del cibo di strada — e io l'ho esplorato tutto.</p>
+          <a href="#" class="card-link">Leggi di più <span class="arrow">→</span></a>
+        </div>
+      </article>
+
+      <!-- 3 -->
+      <article class="post-card">
+        <div class="card-thumb">
+          <img src="https://picsum.photos/seed/santoriniblue19/800/440" alt="Santorini fuori stagione" loading="lazy">
+          <span class="card-chip">Grecia</span>
+          <span class="card-read">6 min</span>
+        </div>
+        <div class="card-body">
+          <div class="card-date">18 Febbraio 2026</div>
+          <h2 class="card-title">Santorini fuori stagione: come scoprire l'isola vera</h2>
+          <p class="card-excerpt">Senza le folle estive, Santorini rivela il suo vero carattere: gatti sui muri bianchi, tramonti senza folla e locali che finalmente hanno tempo per te.</p>
+          <a href="#" class="card-link">Leggi di più <span class="arrow">→</span></a>
+        </div>
+      </article>
+
+      <!-- 4 -->
+      <article class="post-card">
+        <div class="card-thumb">
+          <img src="https://picsum.photos/seed/tokyospring55/800/440" alt="Tokyo in primavera" loading="lazy">
+          <span class="card-chip">Giappone</span>
+          <span class="card-read">8 min</span>
+        </div>
+        <div class="card-body">
+          <div class="card-date">10 Gennaio 2026</div>
+          <h2 class="card-title">Tokyo in primavera: tra hanami e silenzi inaspettati</h2>
+          <p class="card-excerpt">Sotto i ciliegi in fiore nei parchi di Shinjuku e Ueno, ho capito perché i giapponesi dedicano intere settimane alla meraviglia dei petali rosa che cadono.</p>
+          <a href="#" class="card-link">Leggi di più <span class="arrow">→</span></a>
+        </div>
+      </article>
+
+      <!-- 5 -->
+      <article class="post-card">
+        <div class="card-thumb">
+          <img src="https://picsum.photos/seed/marrakechsouk33/800/440" alt="Marrakech in 48 ore" loading="lazy">
+          <span class="card-chip">Marocco</span>
+          <span class="card-read">6 min</span>
+        </div>
+        <div class="card-body">
+          <div class="card-date">5 Dicembre 2025</div>
+          <h2 class="card-title">Marrakech in 48 ore: un'overdose di colori e profumi</h2>
+          <p class="card-excerpt">I suq che si intrecciano come labirinti, le spezie che colorano l'aria, i riad nascosti dietro porte anonime. Marrakech è la città più cinematografica del mondo.</p>
+          <a href="#" class="card-link">Leggi di più <span class="arrow">→</span></a>
+        </div>
+      </article>
+
+      <!-- 6 -->
+      <article class="post-card">
+        <div class="card-thumb">
+          <img src="https://picsum.photos/seed/balitemple88/800/440" alt="Bali all'alba" loading="lazy">
+          <span class="card-chip">Indonesia</span>
+          <span class="card-read">5 min</span>
+        </div>
+        <div class="card-body">
+          <div class="card-date">20 Ottobre 2025</div>
+          <h2 class="card-title">Bali all'alba: terrazze di riso, templi e pace dell'anima</h2>
+          <p class="card-excerpt">Svegliarsi prima del sole a Tegallalang per vedere le terrazze di riso emergere dalla nebbia è un'esperienza che ti cambia. Bali è molto più del turismo di massa.</p>
+          <a href="#" class="card-link">Leggi di più <span class="arrow">→</span></a>
+        </div>
+      </article>
+
+      <!-- 7 -->
+      <article class="post-card">
+        <div class="card-thumb">
+          <img src="https://picsum.photos/seed/amalfidrive61/800/440" alt="Costiera Amalfitana" loading="lazy">
+          <span class="card-chip">Italia</span>
+          <span class="card-read">7 min</span>
+        </div>
+        <div class="card-body">
+          <div class="card-date">8 Settembre 2025</div>
+          <h2 class="card-title">Costiera Amalfitana: limoni, vertigini e acqua turchese</h2>
+          <p class="card-excerpt">Guidare sulla Statale Amalfitana con il mare sotto i piedi e i limoneti sopra la testa è terrificante e bellissimo allo stesso tempo. Vale ogni curvone.</p>
+          <a href="#" class="card-link">Leggi di più <span class="arrow">→</span></a>
+        </div>
+      </article>
+
+      <!-- 8 -->
+      <article class="post-card">
+        <div class="card-thumb">
+          <img src="https://picsum.photos/seed/hanoioldquarter14/800/440" alt="Hanoi quartiere vecchio" loading="lazy">
+          <span class="card-chip">Vietnam</span>
+          <span class="card-read">6 min</span>
+        </div>
+        <div class="card-body">
+          <div class="card-date">15 Luglio 2025</div>
+          <h2 class="card-title">Hanoi con occhi lenti: la lentezza come atto rivoluzionario</h2>
+          <p class="card-excerpt">Nel caos delle motociclette del quartiere vecchio ho trovato una pace inaspettata. Hanoi non si capisce di fretta — va annusata, ascoltata e bevuta in piccoli sorsi come il suo tè al loto.</p>
+          <a href="#" class="card-link">Leggi di più <span class="arrow">→</span></a>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- wave white → footer (forest) -->
+<div class="wave-wrap wave-footer">
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" style="height:60px" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" fill="#2D6A4F"/>
+  </svg>
+</div>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="footer-logo">Wander With Suzy</div>
+  <p class="footer-tagline">"Storie da ogni angolo del mondo"</p>
+  <ul class="footer-nav">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="index.html#mappa">Mappa</a></li>
+    <li><a href="#">Instagram</a></li>
+    <li><a href="#">Contatti</a></li>
+  </ul>
+  <div class="footer-hr"></div>
+  <p class="footer-copy">© 2026 Wander With Suzy — Fatto con ♥ e un biglietto di sola andata.</p>
+</footer>
+
+<script>
+  const hamburger = document.getElementById('hamburger');
+  const navLinks  = document.getElementById('navLinks');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    navLinks.classList.toggle('open');
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    navLinks.classList.remove('open');
+  }));
+</script>
+</body>
+</html>

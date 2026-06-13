@@ -1,0 +1,22 @@
+# Claude Code
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Logs & temp
+*.log
+*.tmp
+*.bak
+
+# Node (se usato in futuro)
+node_modules/
+npm-debug.log*

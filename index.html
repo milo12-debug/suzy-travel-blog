@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wander With Suzy — Storie da ogni angolo del mondo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
+  <style>
+    :root {
+      --cream: #FFF8F0;
+      --coral: #FF6B6B;
+      --coral-dark: #e55555;
+      --forest: #2D6A4F;
+      --forest-light: #40916c;
+      --text-dark: #2a2a2a;
+      --text-mid: #555;
+      --text-light: #999;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      font-family: 'Nunito', sans-serif;
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      height: 68px;
+      background: rgba(255,248,240,0.93);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,107,107,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+    }
+
+    .nav-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--forest);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+    }
+    .nav-brand span { color: var(--coral); }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    .nav-links a {
+      color: var(--text-mid);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: color .25s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: -4px;
+      width: 0; height: 2px;
+      background: var(--coral);
+      border-radius: 2px;
+      transition: width .25s;
+    }
+    .nav-links a:hover { color: var(--coral); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--coral);
+      border-radius: 2px;
+      transition: transform .3s, opacity .3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: calc(100vh - 68px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4rem 2rem 7rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 55% at 14% 40%, rgba(45,106,79,.07) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 45% at 86% 20%, rgba(255,107,107,.07) 0%, transparent 70%),
+        radial-gradient(ellipse 45% 50% at 65% 80%, rgba(45,106,79,.05) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-deco {
+      position: absolute;
+      pointer-events: none;
+      user-select: none;
+    }
+    .hero-deco-ring {
+      width: 140px; height: 140px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(255,107,107,.18);
+      animation: spin 35s linear infinite;
+    }
+    .hero-deco-ring-2 {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(45,106,79,.15);
+      animation: spin 20s linear infinite reverse;
+    }
+    .deco-tl { top: 10%; left: 6%; }
+    .deco-br { bottom: 14%; right: 7%; }
+    .deco-tr { top: 22%; right: 11%; }
+
+    .hero-star {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 6rem;
+      opacity: .05;
+      color: var(--coral);
+      animation: float 7s ease-in-out infinite;
+    }
+    .hero-star-2 {
+      font-size: 4rem;
+      opacity: .05;
+      color: var(--forest);
+      animation: float 9s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-14px); }
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 820px; }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .38em;
+      text-transform: uppercase;
+      color: var(--coral);
+      margin-bottom: 1.4rem;
+    }
+    .hero-eyebrow::before,
+    .hero-eyebrow::after {
+      content: '';
+      display: block;
+      width: 28px; height: 1px;
+      background: currentColor;
+      opacity: .5;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.6rem, 9.5vw, 7.8rem);
+      font-weight: 700;
+      line-height: 1.04;
+      color: var(--forest);
+      margin-bottom: 1.2rem;
+    }
+    .hero-title .accent { font-style: italic; color: var(--coral); }
+
+    .hero-slogan {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.1rem, 2.4vw, 1.65rem);
+      font-style: italic;
+      color: var(--text-light);
+      margin-bottom: 2.5rem;
+      line-height: 1.5;
+    }
+
+    .hero-cta { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      padding: .85rem 2.2rem;
+      border-radius: 50px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: .8rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all .3s ease;
+    }
+    .btn-primary {
+      background: var(--coral);
+      color: white;
+      border-color: var(--coral);
+      box-shadow: 0 6px 24px rgba(255,107,107,.35);
+    }
+    .btn-primary:hover {
+      background: var(--coral-dark);
+      border-color: var(--coral-dark);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 36px rgba(255,107,107,.4);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--forest);
+      border-color: var(--forest);
+    }
+    .btn-outline:hover {
+      background: var(--forest);
+      color: white;
+      transform: translateY(-3px);
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .4rem;
+    }
+    .scroll-text {
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: var(--text-light);
+    }
+    .scroll-line {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, var(--coral), transparent);
+      animation: scrollPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%   { transform: scaleY(0); transform-origin: top; opacity: 1; }
+      49%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+      50%  { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+      100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+    }
+
+    /* ── WAVE ── */
+    .wave-wrap { display: block; line-height: 0; font-size: 0; }
+    .wave-wrap svg { display: block; width: 100%; }
+
+    /* ── SHARED SECTION STYLES ── */
+    .container { max-width: 1120px; margin: 0 auto; }
+
+    .section-header { text-align: center; margin-bottom: 2.5rem; }
+
+    .section-label {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .38em;
+      text-transform: uppercase;
+      color: var(--coral);
+      margin-bottom: .75rem;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      color: var(--forest);
+      line-height: 1.15;
+    }
+    .section-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-style: italic;
+      color: var(--text-light);
+      margin-top: .45rem;
+    }
+
+    /* ── MAP SECTION ── */
+    .map-section {
+      background: white;
+      padding: 4.5rem 2rem 5.5rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: .65rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 1.8rem;
+    }
+
+    .filter-btn {
+      padding: .5rem 1.4rem;
+      border-radius: 50px;
+      border: 2px solid var(--coral);
+      background: transparent;
+      color: var(--coral);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: .76rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all .25s;
+    }
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--coral);
+      color: white;
+    }
+
+    #map {
+      height: 520px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 10px 50px rgba(0,0,0,.1), 0 2px 8px rgba(0,0,0,.06);
+    }
+
+    /* Leaflet overrides */
+    .leaflet-popup-content-wrapper {
+      border-radius: 18px !important;
+      padding: 0 !important;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0,0,0,.18) !important;
+      border: none !important;
+    }
+    .leaflet-popup-content {
+      margin: 0 !important;
+      width: 285px !important;
+    }
+    .leaflet-popup-tip-container { display: none !important; }
+    .leaflet-popup-close-button {
+      color: rgba(255,255,255,.9) !important;
+      font-size: 22px !important;
+      top: 7px !important;
+      right: 10px !important;
+      z-index: 10;
+      text-shadow: 0 1px 4px rgba(0,0,0,.4) !important;
+    }
+    .leaflet-popup-close-button:hover { color: white !important; }
+
+    /* Cluster badge */
+    .cluster-mk {
+      width: 46px; height: 46px;
+      border-radius: 50%;
+      background: var(--coral);
+      border: 3px solid white;
+      box-shadow: 0 4px 18px rgba(255,107,107,.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: .95rem;
+      color: white;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .cluster-mk:hover {
+      transform: scale(1.15);
+      box-shadow: 0 8px 28px rgba(255,107,107,.6);
+    }
+
+    /* Custom markers */
+    .mk {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      border: 3px solid white;
+      box-shadow: 0 4px 16px rgba(0,0,0,.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .mk:hover { transform: scale(1.2); box-shadow: 0 8px 28px rgba(0,0,0,.28); }
+    .mk.home { width: 48px; height: 48px; }
+    .mk svg { width: 16px; height: 16px; fill: white; }
+    .mk.home svg { width: 19px; height: 19px; }
+
+    /* Popup card */
+    .pc { width: 285px; font-family: 'Nunito', sans-serif; }
+    .pc-img { width: 100%; height: 158px; object-fit: cover; display: block; }
+    .pc-body { padding: 1.1rem 1.2rem 1.25rem; }
+    .pc-badge {
+      display: inline-block;
+      padding: .2rem .75rem;
+      border-radius: 50px;
+      font-size: .64rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      background: rgba(255,107,107,.1);
+      color: var(--coral);
+      margin-bottom: .65rem;
+    }
+    .pc-badge.hb {
+      background: rgba(45,106,79,.1);
+      color: var(--forest);
+    }
+    .pc-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: .4rem;
+      line-height: 1.3;
+    }
+    .pc-desc {
+      font-size: .83rem;
+      color: var(--text-mid);
+      line-height: 1.65;
+      margin-bottom: .9rem;
+    }
+    .pc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      color: var(--coral);
+      font-weight: 700;
+      font-size: .8rem;
+      text-decoration: none;
+      transition: gap .2s;
+    }
+    .pc-link:hover { gap: .65rem; }
+
+    /* ── BLOG SECTION ── */
+    .blog-section { background: var(--cream); padding: 5rem 2rem; }
+
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.8rem;
+    }
+
+    .blog-card {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 18px rgba(0,0,0,.07);
+      transition: transform .3s, box-shadow .3s;
+      display: flex;
+      flex-direction: column;
+    }
+    .blog-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 22px 52px rgba(0,0,0,.12);
+    }
+
+    .card-img-wrap { position: relative; overflow: hidden; }
+    .card-img {
+      width: 100%; height: 215px;
+      object-fit: cover; display: block;
+      transition: transform .5s;
+    }
+    .blog-card:hover .card-img { transform: scale(1.06); }
+
+    .card-tag {
+      position: absolute;
+      top: 1rem; left: 1rem;
+      background: var(--coral);
+      color: white;
+      font-size: .64rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: .28rem .75rem;
+      border-radius: 50px;
+    }
+
+    .card-body {
+      padding: 1.4rem 1.5rem 1.6rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-date {
+      font-size: .75rem;
+      color: var(--text-light);
+      margin-bottom: .6rem;
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+    }
+    .card-date::before {
+      content: '';
+      display: block;
+      width: 16px; height: 1px;
+      background: var(--coral);
+    }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.3;
+      margin-bottom: .7rem;
+    }
+
+    .card-excerpt {
+      font-size: .87rem;
+      color: var(--text-mid);
+      line-height: 1.72;
+      flex: 1;
+      margin-bottom: 1.2rem;
+    }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      color: var(--coral);
+      font-weight: 700;
+      font-size: .8rem;
+      text-decoration: none;
+      transition: gap .2s;
+      align-self: flex-start;
+    }
+    .card-link:hover { gap: .7rem; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--forest);
+      color: white;
+      padding: 4rem 2rem 2.5rem;
+      text-align: center;
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: .4rem;
+    }
+    .footer-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: rgba(255,255,255,.55);
+      margin-bottom: 2rem;
+    }
+    .footer-nav {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+    }
+    .footer-nav a {
+      color: rgba(255,255,255,.6);
+      text-decoration: none;
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    .footer-nav a:hover { color: var(--coral); }
+    .footer-hr {
+      width: 60px; height: 1px;
+      background: rgba(255,255,255,.18);
+      margin: 0 auto 1.5rem;
+    }
+    .footer-copy { font-size: .78rem; color: rgba(255,255,255,.32); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .blog-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      nav { padding: 0 1.5rem; }
+      .hamburger { display: flex; }
+
+      .nav-links {
+        position: fixed;
+        top: 68px; left: 0; right: 0;
+        background: rgba(255,248,240,.98);
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height .4s ease;
+        border-bottom: 1px solid rgba(255,107,107,.15);
+      }
+      .nav-links.open { max-height: 260px; }
+      .nav-links li { width: 100%; text-align: center; }
+      .nav-links a { display: block; padding: 1rem 2rem; font-size: .9rem; }
+      .nav-links a::after { display: none; }
+
+      #map { height: 370px; border-radius: 14px; }
+      .blog-grid { grid-template-columns: 1fr; }
+      .hero-title { font-size: clamp(3rem, 13vw, 4.5rem); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ NAV ══════════ -->
+<nav id="navbar">
+  <a href="#home" class="nav-brand">Wander With <span>Suzy</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#blog">Blog</a></li>
+    <li><a href="#chi-sono">Chi sono</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" aria-label="Apri menu">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero" id="home">
+  <!-- decorazioni sfondo -->
+  <div class="hero-deco hero-deco-ring deco-tl"></div>
+  <div class="hero-deco hero-deco-ring-2 deco-br"></div>
+  <div class="hero-deco hero-star deco-tr" style="font-family:'Cormorant Garamond',serif">✦</div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">Travel Blog</div>
+    <h1 class="hero-title">
+      Wander<br>With <span class="accent">Suzy</span>
+    </h1>
+    <p class="hero-slogan">"Storie da ogni angolo del mondo"</p>
+    <div class="hero-cta">
+      <a href="#blog" class="btn btn-primary">Leggi il Blog</a>
+      <a href="#mappa" class="btn btn-outline">Esplora la Mappa</a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span class="scroll-text">Scopri</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- wave hero (cream) → map (white) -->
+<div class="wave-wrap" style="background:var(--cream)">
+  <svg viewBox="0 0 1440 70" preserveAspectRatio="none" style="height:70px" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,35 C240,70 480,0 720,35 C960,70 1200,0 1440,35 L1440,70 L0,70 Z" fill="white"/>
+  </svg>
+</div>
+
+<!-- ══════════ MAPPA ══════════ -->
+<section class="map-section" id="mappa">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Il mio mondo</div>
+      <h2 class="section-title">I Luoghi del Cuore</h2>
+      <p class="section-subtitle">Ogni punto sulla mappa è una storia da raccontare</p>
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="tutti">Tutti</button>
+      <button class="filter-btn" data-filter="cultura">Cultura</button>
+      <button class="filter-btn" data-filter="cibo">Cibo</button>
+      <button class="filter-btn" data-filter="avventura">Avventura</button>
+    </div>
+
+    <div id="map"></div>
+  </div>
+</section>
+
+<!-- wave map (white) → blog (cream) -->
+<div class="wave-wrap" style="background:white">
+  <svg viewBox="0 0 1440 70" preserveAspectRatio="none" style="height:70px" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,35 C240,0 480,70 720,35 C960,0 1200,70 1440,35 L1440,70 L0,70 Z" fill="#FFF8F0"/>
+  </svg>
+</div>
+
+<!-- ══════════ BLOG ══════════ -->
+<section class="blog-section" id="blog">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Dal diario di viaggio</div>
+      <h2 class="section-title">Ultimi Racconti</h2>
+      <p class="section-subtitle">Ispirazioni per il tuo prossimo viaggio</p>
+    </div>
+
+    <div class="blog-grid">
+
+      <article class="blog-card">
+        <div class="card-img-wrap">
+          <img src="https://picsum.photos/seed/lisbonsunset42/800/500" alt="Lisbona al tramonto" class="card-img" loading="lazy">
+          <span class="card-tag">Portogallo</span>
+        </div>
+        <div class="card-body">
+          <div class="card-date">15 Maggio 2026</div>
+          <h3 class="card-title">La magia di Lisbona al tramonto: la mia città del cuore</h3>
+          <p class="card-excerpt">Dai vicoli di Alfama alle terrazze dei miradouros con vista sul Tago, Lisbona mi ha rubato il cuore fin dal primo giorno. Ecco come viverla come una locale.</p>
+          <a href="#" class="card-link">Leggi di più →</a>
+        </div>
+      </article>
+
+      <article class="blog-card">
+        <div class="card-img-wrap">
+          <img src="https://picsum.photos/seed/bangkoknight77/800/500" alt="Street food Bangkok" class="card-img" loading="lazy">
+          <span class="card-tag">Tailandia</span>
+        </div>
+        <div class="card-body">
+          <div class="card-date">2 Aprile 2026</div>
+          <h3 class="card-title">Street food a Bangkok: guida definitiva per i veri golosi</h3>
+          <p class="card-excerpt">Pad Thai alle 2 di notte, mango sticky rice all'alba, zuppe fumanti ad ogni angolo. Bangkok è il paradiso assoluto del cibo di strada — e io l'ho esplorato tutto.</p>
+          <a href="#" class="card-link">Leggi di più →</a>
+        </div>
+      </article>
+
+      <article class="blog-card">
+        <div class="card-img-wrap">
+          <img src="https://picsum.photos/seed/santoriniblue19/800/500" alt="Santorini fuori stagione" class="card-img" loading="lazy">
+          <span class="card-tag">Grecia</span>
+        </div>
+        <div class="card-body">
+          <div class="card-date">18 Febbraio 2026</div>
+          <h3 class="card-title">Santorini fuori stagione: come scoprire l'isola vera</h3>
+          <p class="card-excerpt">Senza le folle estive, Santorini rivela il suo vero carattere: un'isola silenziosa e autentica, con i gatti sui muri bianchi e i locali che finalmente hanno tempo per te.</p>
+          <a href="#" class="card-link">Leggi di più →</a>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- wave blog (cream) → footer (forest) -->
+<div class="wave-wrap" style="background:var(--cream)">
+  <svg viewBox="0 0 1440 70" preserveAspectRatio="none" style="height:70px" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,35 C240,70 480,0 720,35 C960,70 1200,0 1440,35 L1440,70 L0,70 Z" fill="#2D6A4F"/>
+  </svg>
+</div>
+
+<!-- ══════════ FOOTER / CHI SONO ══════════ -->
+<footer id="chi-sono">
+  <div class="footer-logo">Wander With Suzy</div>
+  <p class="footer-tagline">"Storie da ogni angolo del mondo"</p>
+  <ul class="footer-nav">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#blog">Blog</a></li>
+    <li><a href="#mappa">Mappa</a></li>
+    <li><a href="#">Instagram</a></li>
+    <li><a href="#">Pinterest</a></li>
+    <li><a href="#">Contatti</a></li>
+  </ul>
+  <div class="footer-hr"></div>
+  <p class="footer-copy">© 2026 Wander With Suzy — Fatto con ♥ e un biglietto di sola andata.</p>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script>
+(function () {
+  /* ── Hamburger ── */
+  const hamburger = document.getElementById('hamburger');
+  const navLinks  = document.getElementById('navLinks');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    navLinks.classList.toggle('open');
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    navLinks.classList.remove('open');
+  }));
+
+  /* ── Map ── */
+  const map = L.map('map', {
+    center: [25, 55],
+    zoom: 2,
+    zoomControl: true,
+    scrollWheelZoom: false,
+    worldCopyJump: true
+  });
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
+    subdomains: 'abcd',
+    maxZoom: 19
+  }).addTo(map);
+
+  const CORAL  = '#FF6B6B';
+  const FOREST = '#2D6A4F';
+
+  const PIN_SVG  = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="white"/></svg>';
+  const HOME_SVG = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" fill="white"/></svg>';
+
+  const locations = [
+    {
+      name: 'Lisbona, Portogallo',
+      coords: [38.7223, -9.1393],
+      desc: 'Dove tutto ha avuto inizio. Pastéis de nata e tramonti all\'ora d\'oro.',
+      cat: 'sede', label: 'Sede Principale', seed: 'lisbon2024a'
+    },
+    {
+      name: 'Tokyo, Giappone',
+      coords: [35.6762, 139.6503],
+      desc: 'Fiori di ciliegio e bellissimo caos controllato.',
+      cat: 'cultura', label: 'Cultura', seed: 'tokyo2024b'
+    },
+    {
+      name: 'Bangkok, Tailandia',
+      coords: [13.7563, 100.5018],
+      desc: 'Il paradiso del cibo di strada. Ogni angolo è un nuovo sapore.',
+      cat: 'cibo', label: 'Cibo', seed: 'bangkok2024c'
+    },
+    {
+      name: 'Marrakech, Marocco',
+      coords: [31.6295, -7.9811],
+      desc: 'I suq, i colori, la gloriosa follia.',
+      cat: 'avventura', label: 'Avventura', seed: 'marrakech2024d'
+    },
+    {
+      name: 'Costiera Amalfitana, Italia',
+      coords: [40.6340, 14.6027],
+      desc: 'Alberi di limoni, strade a picco sul mare e l\'acqua più azzurra.',
+      cat: 'cultura', label: 'Cultura', seed: 'amalfi2024e'
+    },
+    {
+      name: 'Hanoi, Vietnam',
+      coords: [21.0278, 105.8342],
+      desc: 'Moto, pho fumante e la magia del quartiere vecchio.',
+      cat: 'cibo', label: 'Cibo', seed: 'hanoi2024f'
+    },
+    {
+      name: 'Santorini, Grecia',
+      coords: [36.3932, 25.4615],
+      desc: 'Cupole blu e tramonti impossibili.',
+      cat: 'cultura', label: 'Cultura', seed: 'santorini2024g'
+    },
+    {
+      name: 'Bali, Indonesia',
+      coords: [-8.3405, 115.0920],
+      desc: 'Terrazze di riso all\'alba, incenso nei templi e surf.',
+      cat: 'avventura', label: 'Avventura', seed: 'bali2024h'
+    }
+  ];
+
+  const markers = [];
+
+  const clusterGroup = L.markerClusterGroup({
+    maxClusterRadius: 70,
+    showCoverageOnHover: false,
+    animate: true,
+    animateAddingMarkers: false,
+    iconCreateFunction: function (cluster) {
+      return L.divIcon({
+        html: `<div class="cluster-mk">${cluster.getChildCount()}</div>`,
+        className: '',
+        iconSize:   [46, 46],
+        iconAnchor: [23, 23]
+      });
+    }
+  });
+  map.addLayer(clusterGroup);
+
+  locations.forEach(loc => {
+    const isHome = loc.cat === 'sede';
+    const size   = isHome ? 48 : 40;
+    const half   = size / 2;
+    const bg     = isHome ? FOREST : CORAL;
+    const svg    = isHome ? HOME_SVG : PIN_SVG;
+
+    const icon = L.divIcon({
+      html: `<div class="mk${isHome ? ' home' : ''}" style="background:${bg}">${svg}</div>`,
+      className: '',
+      iconSize:    [size, size],
+      iconAnchor:  [half, half],
+      popupAnchor: [0, -(half + 4)]
+    });
+
+    const badgeClass = isHome ? 'hb' : '';
+    const popup = `
+      <div class="pc">
+        <img class="pc-img" src="https://picsum.photos/seed/${loc.seed}/570/316" alt="${loc.name}">
+        <div class="pc-body">
+          <span class="pc-badge ${badgeClass}">${loc.label}</span>
+          <div class="pc-name">${loc.name}</div>
+          <p class="pc-desc">${loc.desc}</p>
+          <a href="#" class="pc-link">Leggi di più →</a>
+        </div>
+      </div>`;
+
+    const marker = L.marker(loc.coords, { icon })
+      .bindPopup(popup, { maxWidth: 285, minWidth: 285, className: 'suzy-popup' });
+
+    /* intercept click: fly first, then open popup */
+    marker.on('click', function () {
+      map.closePopup();
+      pendingPopup = this;
+      map.flyTo(this.getLatLng(), 6, { animate: true, duration: 1.1 });
+    });
+
+    clusterGroup.addLayer(marker);
+    markers.push({ marker, cat: loc.cat });
+  });
+
+  /* after flyTo animation ends, open the waiting popup */
+  let pendingPopup = null;
+  map.on('moveend', function () {
+    if (pendingPopup) {
+      const m = pendingPopup;
+      pendingPopup = null;
+      m.openPopup();
+    }
+  });
+
+  /* Fit all markers in view */
+  map.fitBounds(
+    L.latLngBounds(locations.map(l => l.coords)),
+    { padding: [48, 48] }
+  );
+
+  /* ── Filter ── */
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+      pendingPopup = null; /* annulla flyTo in corso */
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+
+      const f = this.dataset.filter;
+      map.closePopup();
+      clusterGroup.clearLayers();
+      markers.forEach(({ marker, cat }) => {
+        if (f === 'tutti' || cat === f) clusterGroup.addLayer(marker);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
