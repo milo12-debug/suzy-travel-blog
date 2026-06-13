@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin ✦ Wander With Suzy</title>
+  <!-- Nascosta ai motori di ricerca -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream:  #FFF8F0;
+      --coral:  #FF6B6B;
+      --forest: #2D6A4F;
+      --gold:   #F4A261;
+      --text:   #333;
+      --muted:  #888;
+      --border: #e8ddd0;
+      --radius: 14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Nunito', sans-serif; background: var(--cream); color: var(--text); }
+    code { font-size: .85em; background: #f0ebe4; padding: .1em .35em; border-radius: 4px; }
+
+    /* ── Lock Screen ── */
+    #lockScreen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--cream);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lock-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2.5rem 3rem;
+      width: min(420px, 90vw);
+      text-align: center;
+      box-shadow: 0 8px 40px rgba(0,0,0,.10);
+    }
+    .lock-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem;
+      color: var(--coral);
+      letter-spacing: .04em;
+      margin-bottom: .3rem;
+    }
+    .lock-sub { font-size: .85rem; color: var(--muted); margin-bottom: 2rem; }
+    .lock-input {
+      width: 100%; padding: .75rem 1rem;
+      border: 2px solid var(--border); border-radius: 10px;
+      font-family: 'Nunito', sans-serif; font-size: 1rem;
+      margin-bottom: 1rem; outline: none; transition: border-color .2s;
+    }
+    .lock-input:focus { border-color: var(--coral); }
+    .lock-btn {
+      width: 100%; padding: .8rem;
+      background: var(--coral); color: white; border: none;
+      border-radius: 10px; font-family: 'Nunito', sans-serif;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      transition: background .2s, transform .1s;
+    }
+    .lock-btn:hover { background: #e85d5d; }
+    .lock-btn:active { transform: scale(.98); }
+    .lock-error { color: var(--coral); font-size: .85rem; margin-top: .75rem; min-height: 1.2em; }
+
+    /* ── Admin Header ── */
+    #adminPanel { display: none; min-height: 100vh; }
+    .admin-header {
+      background: var(--forest); color: white;
+      padding: 1rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,.15);
+    }
+    .admin-logo { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; letter-spacing: .04em; }
+    .admin-logo span { color: var(--gold); }
+    .admin-badge {
+      background: rgba(255,255,255,.15); padding: .2rem .7rem;
+      border-radius: 20px; font-size: .7rem; letter-spacing: .1em; margin-left: .8rem;
+    }
+    .logout-btn {
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3);
+      color: white; padding: .4rem 1rem; border-radius: 8px;
+      font-family: 'Nunito', sans-serif; font-size: .85rem; cursor: pointer; transition: background .2s;
+    }
+    .logout-btn:hover { background: rgba(255,255,255,.25); }
+
+    /* ── Main Layout ── */
+    .admin-main {
+      max-width: 1160px; margin: 0 auto; padding: 2rem;
+      display: grid; grid-template-columns: 1fr 360px; gap: 1.75rem; align-items: start;
+    }
+
+    /* ── Form Sections ── */
+    .form-section {
+      background: white; border-radius: var(--radius);
+      padding: 1.6rem 1.75rem; margin-bottom: 1.25rem;
+      box-shadow: 0 2px 16px rgba(0,0,0,.05);
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 1.15rem;
+      font-weight: 600; color: var(--forest);
+      margin-bottom: 1.2rem; padding-bottom: .6rem;
+      border-bottom: 2px solid var(--cream);
+    }
+    .field-grid { display: grid; gap: .9rem; }
+    .cols-2 { grid-template-columns: 1fr 1fr; }
+    label {
+      display: block; font-size: .75rem; font-weight: 700;
+      color: var(--muted); letter-spacing: .07em; text-transform: uppercase; margin-bottom: .3rem;
+    }
+    .opt { font-size: .7rem; color: #bbb; font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: .3rem; }
+    input[type=text], input[type=date], select, textarea {
+      width: 100%; padding: .65rem .9rem;
+      border: 2px solid var(--border); border-radius: 9px;
+      font-family: 'Nunito', sans-serif; font-size: .95rem;
+      color: var(--text); background: white; outline: none; transition: border-color .2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--coral); }
+    textarea { resize: vertical; min-height: 88px; line-height: 1.55; }
+    .hint { font-size: .74rem; color: var(--muted); margin-top: .3rem; line-height: 1.5; }
+    .hint a { color: var(--coral); }
+
+    /* ── Right Column ── */
+    .right-col { position: sticky; top: 76px; }
+
+    .panel-box {
+      background: white; border-radius: var(--radius);
+      padding: 1.4rem; box-shadow: 0 2px 16px rgba(0,0,0,.05); margin-bottom: 1.25rem;
+    }
+    .panel-box-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 1.05rem;
+      color: var(--forest); margin-bottom: 1rem;
+    }
+
+    /* ── Card Preview ── */
+    .prev-card { border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+    .prev-thumb { position: relative; aspect-ratio: 800/440; background: #eee; overflow: hidden; }
+    .prev-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .3s; }
+    .prev-chip {
+      position: absolute; bottom: .6rem; left: .6rem;
+      background: var(--coral); color: white;
+      font-size: .68rem; font-weight: 700; padding: .22rem .55rem; border-radius: 20px;
+    }
+    .prev-read {
+      position: absolute; top: .6rem; right: .6rem;
+      background: rgba(0,0,0,.55); color: white;
+      font-size: .68rem; padding: .22rem .55rem; border-radius: 20px;
+    }
+    .prev-body { padding: .9rem 1rem; }
+    .prev-date { font-size: .72rem; color: var(--muted); margin-bottom: .25rem; }
+    .prev-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 600;
+      line-height: 1.3; margin-bottom: .35rem;
+    }
+    .prev-excerpt {
+      font-size: .78rem; color: #666; line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+
+    /* ── Download Box ── */
+    .dl-btn {
+      width: 100%; padding: .85rem;
+      background: var(--coral); color: white; border: none; border-radius: 10px;
+      font-family: 'Nunito', sans-serif; font-size: .95rem; font-weight: 700;
+      cursor: pointer; transition: background .2s, transform .1s; margin-bottom: .9rem;
+    }
+    .dl-btn:hover { background: #e85d5d; }
+    .dl-btn:active { transform: scale(.98); }
+    .dl-steps {
+      background: var(--cream); border-radius: 8px;
+      padding: .85rem 1rem; font-size: .77rem; line-height: 1.85; color: var(--text);
+    }
+    .dl-steps strong { color: var(--forest); }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--forest); color: white;
+      padding: .85rem 1.3rem; border-radius: 12px; font-size: .88rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,.2);
+      transform: translateY(80px); opacity: 0; transition: transform .3s, opacity .3s; z-index: 9999;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 900px) {
+      .admin-main { grid-template-columns: 1fr; }
+      .right-col { position: static; }
+      .cols-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ LOCK SCREEN ══════════ -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-logo">Wander With Suzy</div>
+    <p class="lock-sub">Area riservata ✦ Solo per te</p>
+    <input type="password" id="pwdInput" class="lock-input" placeholder="Password..." autocomplete="off">
+    <button class="lock-btn" onclick="checkPassword()">Entra →</button>
+    <p id="pwdError" class="lock-error"></p>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN PANEL ══════════ -->
+<div id="adminPanel">
+
+  <header class="admin-header">
+    <div style="display:flex;align-items:center">
+      <div class="admin-logo">Wander With <span>Suzy</span></div>
+      <span class="admin-badge">PANNELLO ADMIN</span>
+    </div>
+    <button class="logout-btn" onclick="logout()">Esci</button>
+  </header>
+
+  <div class="admin-main">
+
+    <!-- ── FORM ── -->
+    <div>
+
+      <div class="form-section">
+        <div class="section-title">✍️ Informazioni articolo</div>
+        <div class="field-grid">
+
+          <div>
+            <label>Titolo</label>
+            <input type="text" id="fTitle" placeholder="es. Kyoto in autunno: foglie rosse e silenzi" oninput="updatePreview()">
+          </div>
+
+          <div class="field-grid cols-2">
+            <div>
+              <label>Paese</label>
+              <input type="text" id="fCountry" placeholder="es. Giappone" oninput="updatePreview()">
+            </div>
+            <div>
+              <label>Categoria</label>
+              <select id="fCategory" onchange="updatePreview()">
+                <option value="cultura">Cultura</option>
+                <option value="cibo">Cibo</option>
+                <option value="avventura">Avventura</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-grid cols-2">
+            <div>
+              <label>Data pubblicazione</label>
+              <input type="date" id="fDate" oninput="updatePreview()">
+            </div>
+            <div>
+              <label>Tempo di lettura</label>
+              <input type="text" id="fReadTime" placeholder="es. 5 min" oninput="updatePreview()">
+            </div>
+          </div>
+
+          <div>
+            <label>Estratto</label>
+            <textarea id="fExcerpt" placeholder="Breve descrizione dell'articolo (2–3 frasi)..." oninput="updatePreview()"></textarea>
+            <p class="hint">Per il corsivo usa <code>&lt;em&gt;parola&lt;/em&gt;</code>.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-title">🖼️ Foto di copertina</div>
+        <div class="field-grid">
+          <div>
+            <label>Parola chiave immagine</label>
+            <input type="text" id="fSeed" placeholder="es. kyoto autumn temple" oninput="updatePreview()">
+            <p class="hint">Scrivi una o due parole in inglese che descrivono il posto. L'anteprima si aggiorna automaticamente.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-title">📄 Pagina articolo <span class="opt">(facoltativo)</span></div>
+        <div class="field-grid">
+          <div>
+            <label>Nome file</label>
+            <input type="text" id="fPage" placeholder="es. kyoto.html">
+            <p class="hint">Lascia vuoto se non hai ancora la pagina completa. Il link andrà alla card nel blog.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="section-title">🗺️ Segnaposto sulla mappa <span class="opt">(facoltativo)</span></div>
+        <div class="field-grid">
+          <div class="field-grid cols-2">
+            <div>
+              <label>Latitudine</label>
+              <input type="text" id="fLat" placeholder="es. 35.0116">
+            </div>
+            <div>
+              <label>Longitudine</label>
+              <input type="text" id="fLon" placeholder="es. 135.7681">
+            </div>
+          </div>
+          <div>
+            <label>Nome sulla mappa</label>
+            <input type="text" id="fMapName" placeholder="es. Kyoto, Giappone">
+          </div>
+          <div>
+            <label>Descrizione popup</label>
+            <input type="text" id="fMapDesc" placeholder="es. Templi, foglie rosse e il Giappone autentico.">
+          </div>
+          <p class="hint">
+            Per le coordinate: apri <a href="https://www.google.com/maps" target="_blank">Google Maps</a>,
+            fai clic destro sulla città → <em>"Cosa c'è qui?"</em> e copia i due numeri.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── RIGHT COLUMN ── -->
+    <div class="right-col">
+
+      <div class="panel-box">
+        <div class="panel-box-title">👁 Anteprima card</div>
+        <div class="prev-card">
+          <div class="prev-thumb">
+            <img id="prevImg" src="https://picsum.photos/seed/placeholder/800/440" alt="">
+            <span class="prev-chip" id="prevChip">Paese</span>
+            <span class="prev-read" id="prevRead">5 min</span>
+          </div>
+          <div class="prev-body">
+            <div class="prev-date" id="prevDate">Data</div>
+            <div class="prev-title" id="prevTitle">Titolo dell'articolo</div>
+            <div class="prev-excerpt" id="prevExcerpt">Estratto dell'articolo...</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-box-title">⬇️ Salva e pubblica</div>
+        <p class="hint" style="margin-bottom:1rem">Quando sei soddisfatta, scarica il file aggiornato e sostituiscilo nella cartella del blog.</p>
+        <button class="dl-btn" onclick="downloadPostsJs()">Scarica posts.js aggiornato</button>
+        <div class="dl-steps">
+          <strong>Cosa fare dopo il download:</strong><br>
+          1. Apri la cartella <code>suzy-travel-blog</code><br>
+          2. Sostituisci il vecchio <code>posts.js</code><br>
+          3. Il nuovo articolo è online ✓
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="posts.js"></script>
+<script>
+  /* ─── PASSWORD ─── */
+  // ↓ Cambia qui la password
+  const ADMIN_PASSWORD = 'wandersuzy';
+
+  if (sessionStorage.getItem('suzy-admin') === '1') unlock();
+
+  document.getElementById('pwdInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkPassword();
+  });
+
+  function checkPassword() {
+    if (document.getElementById('pwdInput').value === ADMIN_PASSWORD) {
+      sessionStorage.setItem('suzy-admin', '1');
+      unlock();
+    } else {
+      document.getElementById('pwdError').textContent = 'Password errata. Riprova.';
+      document.getElementById('pwdInput').value = '';
+      document.getElementById('pwdInput').focus();
+    }
+  }
+
+  function unlock() {
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('adminPanel').style.display = 'block';
+    document.getElementById('fDate').value = new Date().toISOString().slice(0, 10);
+    updatePreview();
+  }
+
+  function logout() {
+    sessionStorage.removeItem('suzy-admin');
+    location.reload();
+  }
+
+  /* ─── DATE ─── */
+  const MESI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno',
+                'Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+
+  function toItalianDate(iso) {
+    if (!iso) return '';
+    const [y, m, d] = iso.split('-').map(Number);
+    return `${d} ${MESI[m - 1]} ${y}`;
+  }
+
+  /* ─── HELPERS ─── */
+  function slugify(s) {
+    return s.normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .toLowerCase().replace(/[^a-z0-9\s]/g, '').trim()
+      .replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 40);
+  }
+  function toSeed(s) {
+    return s.normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 30);
+  }
+  function val(id) { return document.getElementById(id).value.trim(); }
+
+  /* ─── LIVE PREVIEW ─── */
+  let imgTimer;
+  function updatePreview() {
+    document.getElementById('prevChip').textContent  = val('fCountry')  || 'Paese';
+    document.getElementById('prevRead').textContent  = val('fReadTime') || '– min';
+    document.getElementById('prevDate').textContent  = toItalianDate(val('fDate')) || 'Data';
+    document.getElementById('prevTitle').textContent = val('fTitle')    || "Titolo dell'articolo";
+    document.getElementById('prevExcerpt').innerHTML = val('fExcerpt')  || "Estratto dell'articolo...";
+
+    const seed = toSeed(val('fSeed')) || 'placeholder';
+    clearTimeout(imgTimer);
+    imgTimer = setTimeout(() => {
+      document.getElementById('prevImg').src = `https://picsum.photos/seed/${seed}/800/440`;
+    }, 700);
+  }
+
+  /* ─── BUILD POST OBJECT ─── */
+  function buildPost() {
+    const title    = val('fTitle');
+    const country  = val('fCountry');
+    const category = val('fCategory');
+    const dateIso  = val('fDate');
+    const readTime = val('fReadTime');
+    const excerpt  = val('fExcerpt');
+    const seedKw   = val('fSeed');
+
+    if (!title || !country || !dateIso || !readTime || !excerpt || !seedKw) {
+      showToast('⚠️ Compila tutti i campi obbligatori prima di scaricare.');
+      return null;
+    }
+
+    const labels = { cultura: 'Cultura', cibo: 'Cibo', avventura: 'Avventura' };
+    const post = {
+      id:            slugify(title),
+      title,
+      country,
+      category,
+      categoryLabel: labels[category],
+      date:          toItalianDate(dateIso),
+      readTime,
+      excerpt,
+      seed:          toSeed(seedKw),
+      page:          val('fPage') || null,
+      coords:        null
+    };
+
+    const lat = parseFloat(val('fLat'));
+    const lon = parseFloat(val('fLon'));
+    if (!isNaN(lat) && !isNaN(lon)) {
+      post.coords  = [lat, lon];
+      post.mapName = val('fMapName') || country;
+      post.mapDesc = val('fMapDesc') || '';
+    }
+
+    return post;
+  }
+
+  /* ─── SERIALIZE ─── */
+  function esc(s) {
+    return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
+
+  function serializePost(p) {
+    const f = [
+      `    id:            '${p.id}'`,
+      `    title:         '${esc(p.title)}'`,
+      `    country:       '${esc(p.country)}'`,
+      `    category:      '${p.category}'`,
+      `    categoryLabel: '${p.categoryLabel}'`,
+      `    date:          '${p.date}'`,
+      `    readTime:      '${p.readTime}'`,
+      `    excerpt:       '${esc(p.excerpt)}'`,
+      `    seed:          '${p.seed}'`,
+      `    page:          ${p.page ? `'${p.page}'` : 'null'}`,
+    ];
+    if (p.coords) {
+      f.push(`    coords:        [${p.coords[0]}, ${p.coords[1]}]`);
+      f.push(`    mapName:       '${esc(p.mapName || '')}'`);
+      f.push(`    mapDesc:       '${esc(p.mapDesc || '')}'`);
+    } else {
+      f.push(`    coords:        null`);
+    }
+    if (p.isHome) f.push(`    isHome:        true`);
+    return '  {\n' + f.join(',\n') + '\n  }';
+  }
+
+  function serializeAll(posts) {
+    return `/**
+ * posts.js — sorgente unica di tutti i contenuti del blog.
+ *
+ * Per aggiungere un nuovo articolo usa il pannello admin (admin.html),
+ * oppure aggiungi un oggetto IN CIMA a SUZY_DATA (il più recente prima).
+ *
+ * Campi:
+ *   page:   'nomefile.html'  →  link alla pagina articolo completa
+ *           null             →  link alla card nel blog
+ *   coords: [lat, lon]       →  mostra marker sulla mappa
+ *           null             →  nessun marker
+ */
+
+const SUZY_DATA = [
+
+${posts.map(serializePost).join(',\n\n')}
+
+];
+`;
+  }
+
+  /* ─── DOWNLOAD ─── */
+  function downloadPostsJs() {
+    const newPost = buildPost();
+    if (!newPost) return;
+
+    const updated = [newPost, ...SUZY_DATA];
+    const blob = new Blob([serializeAll(updated)], { type: 'text/javascript' });
+    const url  = URL.createObjectURL(blob);
+    const a    = Object.assign(document.createElement('a'), { href: url, download: 'posts.js' });
+    a.click();
+    URL.revokeObjectURL(url);
+
+    showToast('✓ posts.js scaricato! Sostituisci il file e il sito è aggiornato.');
+  }
+
+  /* ─── TOAST ─── */
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
+  }
+</script>
+</body>
+</html>

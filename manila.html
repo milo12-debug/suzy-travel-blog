@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manila in realtà: 2 facce della stessa medaglia — Wander With Suzy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FFF8F0;
+      --coral: #FF6B6B;
+      --coral-dark: #e55555;
+      --forest: #2D6A4F;
+      --text-dark: #2a2a2a;
+      --text-mid: #555;
+      --text-light: #999;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      font-family: 'Nunito', sans-serif;
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      height: 68px;
+      background: rgba(255,248,240,.93);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,107,107,.15);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+    }
+
+    .nav-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--forest);
+      text-decoration: none;
+      letter-spacing: .02em;
+    }
+    .nav-brand span { color: var(--coral); }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+    }
+    .nav-links a {
+      color: var(--text-mid);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: .8rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      transition: color .25s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      left: 0; bottom: -4px;
+      width: 0; height: 2px;
+      background: var(--coral);
+      border-radius: 2px;
+      transition: width .25s;
+    }
+    .nav-links a:hover { color: var(--coral); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-links a.active { color: var(--coral); }
+    .nav-links a.active::after { width: 100%; }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--coral);
+      border-radius: 2px;
+      transition: transform .3s, opacity .3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ── HERO ARTICOLO ── */
+    .article-hero {
+      position: relative;
+      height: 520px;
+      overflow: hidden;
+    }
+
+    .article-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .article-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,.15) 0%,
+        rgba(0,0,0,.55) 100%
+      );
+    }
+
+    .article-hero-content {
+      position: absolute;
+      bottom: 0;
+      left: 0; right: 0;
+      padding: 2.5rem clamp(1.5rem, 6vw, 5rem);
+      color: white;
+    }
+
+    .article-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.75);
+      margin-bottom: 1rem;
+    }
+    .article-breadcrumb a {
+      color: rgba(255,255,255,.75);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .article-breadcrumb a:hover { color: white; }
+    .article-breadcrumb span { color: rgba(255,255,255,.4); }
+
+    .article-chip {
+      display: inline-block;
+      background: var(--coral);
+      color: white;
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      padding: .28rem .85rem;
+      border-radius: 50px;
+      margin-bottom: 1rem;
+    }
+
+    .article-hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 700;
+      line-height: 1.15;
+      color: white;
+      margin-bottom: 1.2rem;
+      max-width: 780px;
+      text-shadow: 0 2px 12px rgba(0,0,0,.3);
+    }
+
+    .article-meta {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+      flex-wrap: wrap;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .78rem;
+      color: rgba(255,255,255,.8);
+      font-weight: 600;
+    }
+    .meta-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--coral);
+    }
+
+    /* ── ARTICLE BODY ── */
+    .article-wrap {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 4rem 2rem 5rem;
+    }
+
+    .article-lead {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+      font-style: italic;
+      color: var(--text-mid);
+      line-height: 1.7;
+      border-left: 3px solid var(--coral);
+      padding-left: 1.4rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .article-body h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--forest);
+      margin: 2.5rem 0 1rem;
+      line-height: 1.2;
+    }
+
+    .article-body p {
+      font-size: .97rem;
+      color: var(--text-mid);
+      line-height: 1.9;
+      margin-bottom: 1.4rem;
+    }
+
+    .article-body strong { color: var(--text-dark); font-weight: 700; }
+
+    .article-body em { font-style: italic; color: var(--text-dark); }
+
+    /* pull quote */
+    .pull-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+      font-style: italic;
+      font-weight: 600;
+      color: var(--forest);
+      text-align: center;
+      padding: 2rem 1.5rem;
+      margin: 2.5rem 0;
+      border-top: 1px solid rgba(255,107,107,.2);
+      border-bottom: 1px solid rgba(255,107,107,.2);
+      line-height: 1.5;
+    }
+
+    /* inline image */
+    .article-img {
+      width: 100%;
+      border-radius: 16px;
+      object-fit: cover;
+      display: block;
+      margin: 2rem 0 .75rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,.1);
+    }
+
+    .article-img-caption {
+      font-size: .75rem;
+      color: var(--text-light);
+      text-align: center;
+      margin-bottom: 2rem;
+      font-style: italic;
+    }
+
+    /* tags */
+    .article-tags {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+      margin: 3rem 0 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(0,0,0,.07);
+    }
+
+    .article-tag {
+      background: rgba(255,107,107,.1);
+      color: var(--coral);
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .3rem .85rem;
+      border-radius: 50px;
+    }
+
+    /* back link */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      color: var(--coral);
+      font-weight: 700;
+      font-size: .85rem;
+      text-decoration: none;
+      letter-spacing: .04em;
+      transition: gap .2s;
+    }
+    .back-link:hover { gap: .75rem; }
+
+    /* author box */
+    .author-box {
+      background: white;
+      border-radius: 20px;
+      padding: 1.75rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,.06);
+      margin-bottom: 3rem;
+    }
+
+    .author-avatar {
+      width: 70px; height: 70px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 3px solid white;
+      box-shadow: 0 0 0 2px var(--coral);
+    }
+
+    .author-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: .25rem;
+    }
+
+    .author-bio {
+      font-size: .82rem;
+      color: var(--text-light);
+      line-height: 1.6;
+    }
+
+    /* ── FOOTER ── */
+    .wave-wrap { display: block; line-height: 0; font-size: 0; }
+    .wave-wrap svg { display: block; width: 100%; }
+
+    footer {
+      background: var(--forest);
+      color: white;
+      padding: 3rem 2rem 2rem;
+      text-align: center;
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: .35rem;
+    }
+    .footer-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: rgba(255,255,255,.5);
+      margin-bottom: 1.8rem;
+    }
+    .footer-nav {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .footer-nav a {
+      color: rgba(255,255,255,.55);
+      text-decoration: none;
+      font-size: .76rem;
+      font-weight: 600;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    .footer-nav a:hover { color: var(--coral); }
+    .footer-hr { width: 56px; height: 1px; background: rgba(255,255,255,.14); margin: 0 auto 1.4rem; }
+    .footer-copy { font-size: .75rem; color: rgba(255,255,255,.28); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 580px) {
+      nav { padding: 0 1.5rem; }
+      .hamburger { display: flex; }
+      .nav-links {
+        position: fixed;
+        top: 68px; left: 0; right: 0;
+        background: rgba(255,248,240,.98);
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height .4s ease;
+        border-bottom: 1px solid rgba(255,107,107,.15);
+      }
+      .nav-links.open { max-height: 260px; }
+      .nav-links li { width: 100%; text-align: center; }
+      .nav-links a { display: block; padding: 1rem 2rem; font-size: .88rem; }
+      .nav-links a::after { display: none; }
+      .article-hero { height: 380px; }
+      .author-box { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════ NAV ══════════ -->
+<nav>
+  <a href="index.html" class="nav-brand">Wander With <span>Suzy</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="blog.html" class="active">Blog</a></li>
+    <li><a href="about.html">Chi sono</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" aria-label="Apri menu">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ══════════ HERO ══════════ -->
+<div class="article-hero">
+  <img src="https://picsum.photos/seed/manilacity2026/1400/520" alt="Manila, Filippine">
+  <div class="article-hero-overlay"></div>
+  <div class="article-hero-content">
+    <div class="article-breadcrumb">
+      <a href="index.html">Home</a>
+      <span>/</span>
+      <a href="blog.html">Blog</a>
+      <span>/</span>
+      Manila
+    </div>
+    <span class="article-chip">Cultura</span>
+    <h1 class="article-hero-title">Manila in realtà: 2 facce della stessa medaglia</h1>
+    <div class="article-meta">
+      <span class="meta-item">13 Giugno 2026</span>
+      <span class="meta-dot"></span>
+      <span class="meta-item">5 min di lettura</span>
+      <span class="meta-dot"></span>
+      <span class="meta-item">Filippine</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ARTICOLO ══════════ -->
+<div class="article-wrap">
+
+  <!-- citazione di apertura -->
+  <p class="article-lead">
+    C'è una frase che ricorre tra chi visita Manila per la prima volta: <em>"Non so se l'ho amata o se l'ho odiata."</em> Io la capisco perfettamente. E penso che sia proprio questo il punto.
+  </p>
+
+  <div class="article-body">
+
+    <p>
+      Manila non ti accoglie. Non ti sorride, non ti offre una cartolina pronta da spedire a casa. Ti <strong>travolge</strong> — con il traffico senza logica apparente, con il calore umido che ti si attacca alla pelle già all'uscita dall'aeroporto, con i contrasti violenti tra grattacieli di vetro e baraccopoli che si sfiorano senza mai toccarsi davvero.
+    </p>
+
+    <p>
+      Il mio primo giorno l'ho passato disorientata. Il secondo, curiosa. Dal terzo in poi, non riuscivo più a smettere di guardare.
+    </p>
+
+    <h2>La Manila che non ti aspetti</h2>
+
+    <p>
+      Intramuros, la città murata costruita dagli spagnoli nel 1571, è un posto fuori dal tempo. Camminare sui bastioni di pietra con il tramonto sul Bay of Manila alle spalle è una di quelle esperienze che non si dimenticano. La storia qui pesa — colonialismo, guerra, resistenza — e si sente in ogni vicolo, in ogni chiesa scrostata che ancora regge in piedi.
+    </p>
+
+    <img src="https://picsum.photos/seed/manilabay/800/450" alt="Manila Bay al tramonto" class="article-img">
+    <p class="article-img-caption">Manila Bay all'ora d'oro — uno dei tramonti più discussi dell'Asia.</p>
+
+    <p>
+      Poi c'è <strong>Bonifacio Global City</strong>, BGC per gli abitanti: un quartiere costruito quasi dal nulla negli ultimi vent'anni, con marciapiedi puliti, murales giganti, ristoranti di ogni continente e una vita notturna che non si ferma mai. Sembra un'altra città. In un certo senso, lo è.
+    </p>
+
+    <div class="pull-quote">
+      "Manila non è una città da capire. È una città da sentire — e ci vuole tempo per smettere di resisterle."
+    </div>
+
+    <h2>Il cibo come chiave di lettura</h2>
+
+    <p>
+      Se c'è un modo per entrare davvero a Manila, è attraverso il cibo. Il <strong>lechón</strong> — maiale arrosto cotto per ore su brace viva — è quasi un rito nazionale. Il <em>sinigang</em>, zuppa agra di tamarindo con gamberi o maiale, è la comfort food che ogni famiglia filippina considera propria. E i <strong>mercati notturni</strong> di Divisoria, caotica e meravigliosa, sono un universo parallelo dove si vende di tutto alle due di notte.
+    </p>
+
+    <p>
+      Ho mangiato il miglior riso della mia vita in un posto senza nome, seduta su uno sgabello di plastica accanto a un operaio edile. Nessun menu, nessun turista. Solo cibo vero e una conversazione a gesti che valeva più di qualsiasi guida.
+    </p>
+
+    <h2>La faccia che non si fotografa</h2>
+
+    <p>
+      Sarebbe disonesto parlare di Manila senza parlare delle sue contraddizioni. La disuguaglianza è visibile, concreta, impossibile da ignorare. Accanto ai centri commerciali più grandi del mondo ci sono comunità che vivono senza acqua corrente. Non lo scrivo per creare disagio nel lettore — lo scrivo perché viaggiare significa anche questo: tenere gli occhi aperti su quello che c'è, non solo su quello che è comodo vedere.
+    </p>
+
+    <p>
+      Quello che mi ha colpito, però, è la <strong>dignità</strong> con cui le persone vivono questa città difficile. La gentilezza dei filippini non è un cliché — è reale, calda, spesso disarmante. Sono stati loro, più di qualsiasi monumento, a farmi capire perché Manila, nonostante tutto, vale il viaggio.
+    </p>
+
+    <h2>Consigli pratici</h2>
+
+    <p>
+      <strong>Quando andarci:</strong> novembre-aprile è la stagione secca, la più comoda. Evita la stagione dei tifoni (luglio-ottobre) se puoi. <strong>Come muoversi:</strong> il Grab (l'Uber locale) è sicuro ed economico. Il traffico è leggendario — metti in conto il doppio del tempo per qualsiasi spostamento. <strong>Dove dormire:</strong> BGC o Makati per chi vuole comodità; Malate per chi preferisce qualcosa di più autentico e caotico.
+    </p>
+
+    <p>
+      Manila non è per tutti. Ma per chi è disposto a darle una chance — una vera chance, non solo un giorno di transito — può diventare una delle esperienze più intense e formative di qualsiasi viaggio in Asia.
+    </p>
+
+  </div>
+
+  <!-- tag -->
+  <div class="article-tags">
+    <span class="article-tag">Filippine</span>
+    <span class="article-tag">Cultura</span>
+    <span class="article-tag">Asia</span>
+    <span class="article-tag">Cibo</span>
+    <span class="article-tag">Città</span>
+  </div>
+
+  <!-- author -->
+  <div class="author-box">
+    <img src="https://picsum.photos/seed/suzytraveler/140/140" alt="Suzy" class="author-avatar">
+    <div>
+      <div class="author-name">Suzy</div>
+      <div class="author-bio">Travel blogger basata a Lisbona. Racconto il mondo con onestà, curiosità e qualche pastéis de nata di troppo. Sempre con un biglietto di sola andata in tasca.</div>
+    </div>
+  </div>
+
+  <!-- torna al blog -->
+  <a href="blog.html" class="back-link">← Torna al Blog</a>
+
+</div>
+
+<!-- wave cream → forest -->
+<div class="wave-wrap" style="background:var(--cream)">
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" style="height:60px" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" fill="#2D6A4F"/>
+  </svg>
+</div>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="footer-logo">Wander With Suzy</div>
+  <p class="footer-tagline">"Storie da ogni angolo del mondo"</p>
+  <ul class="footer-nav">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="about.html">Chi sono</a></li>
+    <li><a href="index.html#mappa">Mappa</a></li>
+    <li><a href="#">Contatti</a></li>
+  </ul>
+  <div class="footer-hr"></div>
+  <p class="footer-copy">© 2026 Wander With Suzy — Fatto con ♥ e un biglietto di sola andata.</p>
+</footer>
+
+<script>
+  const hamburger = document.getElementById('hamburger');
+  const navLinks  = document.getElementById('navLinks');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    navLinks.classList.toggle('open');
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    navLinks.classList.remove('open');
+  }));
+</script>
+</body>
+</html>

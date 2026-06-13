@@ -81,8 +81,10 @@
       border-radius: 2px;
       transition: width .25s;
     }
-    .nav-links a:hover { color: var(--coral); }
-    .nav-links a:hover::after { width: 100%; }
+    .nav-links a:hover,
+    .nav-links a.active { color: var(--coral); }
+    .nav-links a:hover::after,
+    .nav-links a.active::after { width: 100%; }
 
     .hamburger {
       display: none;
@@ -638,11 +640,11 @@
 
 <!-- ══════════ NAV ══════════ -->
 <nav id="navbar">
-  <a href="#home" class="nav-brand">Wander With <span>Suzy</span></a>
+  <a href="index.html" class="nav-brand">Wander With <span>Suzy</span></a>
   <ul class="nav-links" id="navLinks">
-    <li><a href="#home">Home</a></li>
-    <li><a href="#blog">Blog</a></li>
-    <li><a href="#chi-sono">Chi sono</a></li>
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="blog.html">Blog</a></li>
+    <li><a href="about.html">Chi sono</a></li>
   </ul>
   <div class="hamburger" id="hamburger" aria-label="Apri menu">
     <span></span><span></span><span></span>
@@ -717,48 +719,7 @@
       <p class="section-subtitle">Ispirazioni per il tuo prossimo viaggio</p>
     </div>
 
-    <div class="blog-grid">
-
-      <article class="blog-card">
-        <div class="card-img-wrap">
-          <img src="https://picsum.photos/seed/lisbonsunset42/800/500" alt="Lisbona al tramonto" class="card-img" loading="lazy">
-          <span class="card-tag">Portogallo</span>
-        </div>
-        <div class="card-body">
-          <div class="card-date">15 Maggio 2026</div>
-          <h3 class="card-title">La magia di Lisbona al tramonto: la mia città del cuore</h3>
-          <p class="card-excerpt">Dai vicoli di Alfama alle terrazze dei miradouros con vista sul Tago, Lisbona mi ha rubato il cuore fin dal primo giorno. Ecco come viverla come una locale.</p>
-          <a href="#" class="card-link">Leggi di più →</a>
-        </div>
-      </article>
-
-      <article class="blog-card">
-        <div class="card-img-wrap">
-          <img src="https://picsum.photos/seed/bangkoknight77/800/500" alt="Street food Bangkok" class="card-img" loading="lazy">
-          <span class="card-tag">Tailandia</span>
-        </div>
-        <div class="card-body">
-          <div class="card-date">2 Aprile 2026</div>
-          <h3 class="card-title">Street food a Bangkok: guida definitiva per i veri golosi</h3>
-          <p class="card-excerpt">Pad Thai alle 2 di notte, mango sticky rice all'alba, zuppe fumanti ad ogni angolo. Bangkok è il paradiso assoluto del cibo di strada — e io l'ho esplorato tutto.</p>
-          <a href="#" class="card-link">Leggi di più →</a>
-        </div>
-      </article>
-
-      <article class="blog-card">
-        <div class="card-img-wrap">
-          <img src="https://picsum.photos/seed/santoriniblue19/800/500" alt="Santorini fuori stagione" class="card-img" loading="lazy">
-          <span class="card-tag">Grecia</span>
-        </div>
-        <div class="card-body">
-          <div class="card-date">18 Febbraio 2026</div>
-          <h3 class="card-title">Santorini fuori stagione: come scoprire l'isola vera</h3>
-          <p class="card-excerpt">Senza le folle estive, Santorini rivela il suo vero carattere: un'isola silenziosa e autentica, con i gatti sui muri bianchi e i locali che finalmente hanno tempo per te.</p>
-          <a href="#" class="card-link">Leggi di più →</a>
-        </div>
-      </article>
-
-    </div>
+    <div class="blog-grid" id="latest-posts"></div>
   </div>
 </section>
 
@@ -785,6 +746,7 @@
   <p class="footer-copy">© 2026 Wander With Suzy — Fatto con ♥ e un biglietto di sola andata.</p>
 </footer>
 
+<script src="posts.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
@@ -822,56 +784,8 @@
   const PIN_SVG  = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="white"/></svg>';
   const HOME_SVG = '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" fill="white"/></svg>';
 
-  const locations = [
-    {
-      name: 'Lisbona, Portogallo',
-      coords: [38.7223, -9.1393],
-      desc: 'Dove tutto ha avuto inizio. Pastéis de nata e tramonti all\'ora d\'oro.',
-      cat: 'sede', label: 'Sede Principale', seed: 'lisbon2024a'
-    },
-    {
-      name: 'Tokyo, Giappone',
-      coords: [35.6762, 139.6503],
-      desc: 'Fiori di ciliegio e bellissimo caos controllato.',
-      cat: 'cultura', label: 'Cultura', seed: 'tokyo2024b'
-    },
-    {
-      name: 'Bangkok, Tailandia',
-      coords: [13.7563, 100.5018],
-      desc: 'Il paradiso del cibo di strada. Ogni angolo è un nuovo sapore.',
-      cat: 'cibo', label: 'Cibo', seed: 'bangkok2024c'
-    },
-    {
-      name: 'Marrakech, Marocco',
-      coords: [31.6295, -7.9811],
-      desc: 'I suq, i colori, la gloriosa follia.',
-      cat: 'avventura', label: 'Avventura', seed: 'marrakech2024d'
-    },
-    {
-      name: 'Costiera Amalfitana, Italia',
-      coords: [40.6340, 14.6027],
-      desc: 'Alberi di limoni, strade a picco sul mare e l\'acqua più azzurra.',
-      cat: 'cultura', label: 'Cultura', seed: 'amalfi2024e'
-    },
-    {
-      name: 'Hanoi, Vietnam',
-      coords: [21.0278, 105.8342],
-      desc: 'Moto, pho fumante e la magia del quartiere vecchio.',
-      cat: 'cibo', label: 'Cibo', seed: 'hanoi2024f'
-    },
-    {
-      name: 'Santorini, Grecia',
-      coords: [36.3932, 25.4615],
-      desc: 'Cupole blu e tramonti impossibili.',
-      cat: 'cultura', label: 'Cultura', seed: 'santorini2024g'
-    },
-    {
-      name: 'Bali, Indonesia',
-      coords: [-8.3405, 115.0920],
-      desc: 'Terrazze di riso all\'alba, incenso nei templi e surf.',
-      cat: 'avventura', label: 'Avventura', seed: 'bali2024h'
-    }
-  ];
+  /* Locations from posts.js — filtered to entries that have coordinates */
+  const locations = SUZY_DATA.filter(p => p.coords);
 
   const markers = [];
 
@@ -892,7 +806,7 @@
   map.addLayer(clusterGroup);
 
   locations.forEach(loc => {
-    const isHome = loc.cat === 'sede';
+    const isHome = !!loc.isHome;
     const size   = isHome ? 48 : 40;
     const half   = size / 2;
     const bg     = isHome ? FOREST : CORAL;
@@ -907,40 +821,46 @@
     });
 
     const badgeClass = isHome ? 'hb' : '';
+    const articleUrl = loc.page ? loc.page : 'blog.html#' + loc.id;
     const popup = `
       <div class="pc">
-        <img class="pc-img" src="https://picsum.photos/seed/${loc.seed}/570/316" alt="${loc.name}">
+        <img class="pc-img" src="https://picsum.photos/seed/${loc.seed}/570/316" alt="${loc.mapName}">
         <div class="pc-body">
-          <span class="pc-badge ${badgeClass}">${loc.label}</span>
-          <div class="pc-name">${loc.name}</div>
-          <p class="pc-desc">${loc.desc}</p>
-          <a href="#" class="pc-link">Leggi di più →</a>
+          <span class="pc-badge ${badgeClass}">${loc.categoryLabel}</span>
+          <div class="pc-name">${loc.mapName}</div>
+          <p class="pc-desc">${loc.mapDesc}</p>
+          <a href="${articleUrl}" class="pc-link">Leggi di più →</a>
         </div>
       </div>`;
 
     const marker = L.marker(loc.coords, { icon })
       .bindPopup(popup, { maxWidth: 285, minWidth: 285, className: 'suzy-popup' });
 
-    /* intercept click: fly first, then open popup */
+    /* intercept click: fly to offset center so marker lands in lower portion of viewport */
     marker.on('click', function () {
       map.closePopup();
-      pendingPopup = this;
-      map.flyTo(this.getLatLng(), 6, { animate: true, duration: 1.1 });
+
+      // cancel any in-flight pending open
+      if (pendingOpenFn) { map.off('moveend', pendingOpenFn); pendingOpenFn = null; }
+
+      const targetZoom = 6;
+      const latlng = this.getLatLng();
+      // project marker to pixel space at target zoom, shift center 180px above marker
+      // → marker ends up 180px below center, popup (which opens above marker) stays visible
+      const markerPx = map.project(latlng, targetZoom);
+      const centerLatLng = map.unproject(L.point(markerPx.x, markerPx.y - 180), targetZoom);
+
+      const m = this;
+      pendingOpenFn = function () { pendingOpenFn = null; m.openPopup(); };
+      map.once('moveend', pendingOpenFn);
+      map.flyTo(centerLatLng, targetZoom, { animate: true, duration: 1.1 });
     });
 
     clusterGroup.addLayer(marker);
-    markers.push({ marker, cat: loc.cat });
+    markers.push({ marker, cat: loc.category });
   });
 
-  /* after flyTo animation ends, open the waiting popup */
-  let pendingPopup = null;
-  map.on('moveend', function () {
-    if (pendingPopup) {
-      const m = pendingPopup;
-      pendingPopup = null;
-      m.openPopup();
-    }
-  });
+  let pendingOpenFn = null;
 
   /* Fit all markers in view */
   map.fitBounds(
@@ -963,6 +883,30 @@
       });
     });
   });
+  /* ── Ultimi Racconti: render 3 post più recenti ── */
+  (function renderLatestPosts() {
+    const container = document.getElementById('latest-posts');
+    if (!container) return;
+    const latest = SUZY_DATA.slice(0, 3);
+    container.innerHTML = latest.map(p => {
+      const url = p.page ? p.page : 'blog.html#' + p.id;
+      return `
+        <article class="blog-card">
+          <div class="card-img-wrap">
+            <img src="https://picsum.photos/seed/${p.seed}/800/500"
+                 alt="${p.title}" class="card-img" loading="lazy">
+            <span class="card-tag">${p.country}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-date">${p.date}</div>
+            <h3 class="card-title">${p.title}</h3>
+            <p class="card-excerpt">${p.excerpt}</p>
+            <a href="${url}" class="card-link">Leggi di più →</a>
+          </div>
+        </article>`;
+    }).join('');
+  })();
+
 })();
 </script>
 </body>
